@@ -32,6 +32,15 @@ Open http://127.0.0.1:5000 in your browser, choose the number of pages and click
 
 Output files are saved in the `output/` folder every time you scrape.
 
+## Deploy on Render
+
+1. Push this project to GitHub.
+2. In Render, select **New +** → **Blueprint** and connect the repository.
+3. Render will read `render.yaml` to install dependencies and start the Flask app with Gunicorn. Confirm the free web service and select **Apply**.
+4. Open the `onrender.com` URL Render provides.
+
+The free service may spin down when idle. Its filesystem is ephemeral, so scraped CSV/JSON files and in-memory dashboard data are not guaranteed to survive a restart or redeploy.
+
 ## Project structure
 
 ```
@@ -42,6 +51,7 @@ static/css/style.css
 static/js/app.js
 output/             books.csv and books.json appear here
 requirements.txt
+render.yaml         Render Blueprint deployment configuration
 ```
 
 ## Notes
