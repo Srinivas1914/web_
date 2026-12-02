@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Book Scraper Dashboard</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link href="{{ url_for('static', filename='css/style.css') }}" rel="stylesheet">
+</head>
+<body>
+  <div class="app-shell">
+
+    <!-- Sidebar (desktop) -->
+    <aside class="sidebar d-none d-lg-flex flex-column">
+      <div class="brand"><i class="bi bi-book-half"></i> BookScraper</div>
+      <hr class="side-divider">
+      <nav class="nav flex-column gap-1">
+        <a class="side-link active" href="#top"><span class="icon"><i class="bi bi-house-fill"></i></span>Dashboard</a>
+        <a class="side-link" href="#scrape"><span class="icon"><i class="bi bi-cloud-download-fill"></i></span>Scrape</a>
+        <a class="side-link" href="#charts"><span class="icon"><i class="bi bi-bar-chart-fill"></i></span>Charts</a>
+        <a class="side-link" href="#data"><span class="icon"><i class="bi bi-table"></i></span>Data</a>
+        <a class="side-link" href="#report"><span class="icon"><i class="bi bi-stars"></i></span>Cleaning</a>
+      </nav>
+      <div class="side-note mt-auto">
+        <i class="bi bi-info-circle"></i>
+        Source: <strong>books.toscrape.com</strong>, a practice site that allows scraping.
+      </div>
+    </aside>
+
+    <main class="content" id="top">
+      <!-- Top bar -->
+      <div class="topbar">
+        <div>
+          <div class="crumbs">Pages / <strong>Dashboard</strong></div>
+          <h1 class="page-title">Dashboard</h1>
+        </div>
+        <div class="d-lg-none brand small-brand"><i class="bi bi-book-half"></i> BookScraper</div>
+      </div>
+
+      <!-- Hero + controls -->
+      <section class="row g-3 mb-3" id="scrape">
+        <div class="col-12 col-xl-8">
+          <div class="glass hero fade-up">
+            <div>
+              <div class="muted">Welcome back,</div>
+              <h2 class="hero-title">Live Book Scraper</h2>
+              <p class="muted mb-0">Collect book titles, prices and ratings straight from the website.<br>
+                Pick how many pages to scrape and press start.</p>
+            </div>
+            <div class="hero-controls">
+              <label for="pages" class="form-label muted mb-1">Pages to scrape:
+                <strong id="pagesValue" class="text-white">3</strong>
+                <span class="small">(min {{ min_pages }}, max {{ max_pages }})</span>
+              </label>
+              <input type="range" class="form-range" id="pages" min="{{ min_pages }}" max="{{ max_pages }}" value="3">
+              <button id="scrapeBtn" class="btn btn-glow mt-2">
+                <span class="btn-label"><i class="bi bi-play-fill"></i> Start scraping</span>
+                <span class="btn-busy d-none"><span class="spinner-border spinner-border-sm"></span> Scraping...</span>
+              </button>
+              <div id="alertBox" class="alert alert-danger py-2 mt-3 mb-0 d-none" role="alert"></div>
+              <div class="progress prog mt-3 d-none" id="progWrap"><div class="progress-bar progress-bar-striped progress-bar-animated" id="progBar" style="width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="col-12 col-xl-4">
+          <div class="glass h-100 fade-up delay-1 d-flex flex-column justify-content-center">
+            <h5 class="card-heading">How it works</h5>
+            <ol class="steps muted mb-0">
+              <li>Requests downloads each page</li>
+              <li>BeautifulSoup reads the books</li>
+              <li>pandas cleans the data</li>
+              <li>Download as CSV or JSON</li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <!-- Stat cards -->
+      <section class="row g-3 mb-3">
+        <div class="col-6 col-xl-3"><div class="glass stat fade-up">
+          <div><div class="stat-label">Total Books</div><div class="stat-value" id="statTotal">0</div></div>
+          <div class="stat-icon"><i class="bi bi-journal-bookmark-fill"></i></div></div></div>
+        <div class="col-6 col-xl-3"><div class="glass stat fade-up delay-1">
+          <div><div class="stat-label">Average Price</div><div class="stat-value" id="statPrice">£0.00</div></div>
+          <div class="stat-icon"><i class="bi bi-currency-pound"></i></div></div></div>
+        <div class="col-6 col-xl-3"><div class="glass stat fade-up delay-2">
+          <div><div class="stat-label">Average Rating</div><div class="stat-value" id="statRating">0.00</div></div>
+          <div class="stat-icon"><i class="bi bi-star-fill"></i></div></div></div>
+        <div class="col-6 col-xl-3"><div class="glass stat fade-up delay-3">
+          <div><div class="stat-label">In Stock</div><div class="stat-value" id="statStock">0</div></div>
+          <div class="stat-icon"><i class="bi bi-box-seam-fill"></i></div></div></div>
+      </section>
+
+      <!-- Charts -->
+      <section class="row g-3 mb-3" id="charts">
+        <div class="col-12 col-lg-5">
+          <div class="glass fade-up">
+            <h5 class="card-heading">Ratings</h5>
+            <div class="muted small mb-2">Number of books per star rating</div>
+            <div class="chart-box"><canvas id="ratingChart"></canvas></div>
+          </div>
+        </div>
+        <div class="col-12 col-lg-7">
+          <div class="glass fade-up delay-1">
+            <h5 class="card-heading">Price distribution</h5>
+            <div class="muted small mb-2">Number of books per price range</div>
+            <div class="chart-box"><canvas id="priceChart"></canvas></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Data table -->
+      <section class="glass mb-3 fade-up" id="data">
+        <div class="d-flex flex-wrap gap-2 justify-content-between align-items-center mb-3">
+          <div>
+            <h5 class="card-heading mb-0">Scraped books</h5>
+            <div class="muted small" id="tableInfo">No data yet. Start a scrape.</div>
+          </div>
+          <div class="d-flex flex-wrap gap-2">
+            <input type="search" id="search" class="form-control form-control-sm search-box" placeholder="Search title...">
+            <a class="btn btn-outline-glow btn-sm disabled" id="dlCsv" href="/download/csv"><i class="bi bi-filetype-csv"></i> CSV</a>
+            <a class="btn btn-outline-glow btn-sm disabled" id="dlJson" href="/download/json"><i class="bi bi-filetype-json"></i> JSON</a>
+          </div>
+        </div>
+        <div class="table-responsive table-wrap">
+          <table class="table table-borderless align-middle data-table mb-0">
+            <thead><tr><th>#</th><th>Title</th><th>Price</th><th>Rating</th><th>Availability</th></tr></thead>
+            <tbody id="tbody"><tr><td colspan="5" class="text-center muted py-4">Nothing here yet</td></tr></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- Cleaning report -->
+      <section class="glass mb-3 fade-up" id="report">
+        <h5 class="card-heading">Data cleaning report</h5>
+        <div class="row g-3 text-center" id="reportRow">
+          <div class="col-6 col-md-2"><div class="rep-num" id="repScraped">0</div><div class="muted small">Scraped</div></div>
+          <div class="col-6 col-md-2"><div class="rep-num" id="repDup">0</div><div class="muted small">Duplicates removed</div></div>
+          <div class="col-6 col-md-2"><div class="rep-num" id="repDrop">0</div><div class="muted small">Rows dropped</div></div>
+          <div class="col-6 col-md-2"><div class="rep-num" id="repPrice">0</div><div class="muted small">Prices filled</div></div>
+          <div class="col-6 col-md-2"><div class="rep-num" id="repRating">0</div><div class="muted small">Ratings filled</div></div>
+          <div class="col-6 col-md-2"><div class="rep-num text-success" id="repFinal">0</div><div class="muted small">Final rows</div></div>
+        </div>
+      </section>
+
+      <footer class="foot muted small">Built with Flask, Bootstrap 5, BeautifulSoup and pandas</footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
